@@ -55,6 +55,10 @@ export function ContactForm({
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
+  const [city, setCity] = useState('');
+  const [industry, setIndustry] = useState('');
+  const [instagram, setInstagram] = useState('');
+  const [offer, setOffer] = useState('');
   const [saving, setSaving] = useState(false);
 
   // Duplicate-phone detection for NEW contacts. `exact` (same digits)
@@ -76,6 +80,10 @@ export function ContactForm({
       setPhone(contact?.phone ?? '');
       setEmail(contact?.email ?? '');
       setCompany(contact?.company ?? '');
+      setCity(contact?.city ?? '');
+      setIndustry(contact?.industry ?? '');
+      setInstagram(contact?.instagram ?? '');
+      setOffer(contact?.offer ?? '');
       setSelectedTagIds(contactTags.map((ct) => ct.tag_id));
       setDupMatch(null);
       fetchTags();
@@ -157,6 +165,10 @@ export function ContactForm({
             phone: phone.trim(),
             email: email.trim() || null,
             company: company.trim() || null,
+            city: city.trim() || null,
+            industry: industry.trim() || null,
+            instagram: instagram.trim() || null,
+            offer: offer.trim() || null,
             updated_at: new Date().toISOString(),
           })
           .eq('id', contactId);
@@ -171,6 +183,10 @@ export function ContactForm({
             phone: phone.trim(),
             email: email.trim() || null,
             company: company.trim() || null,
+            city: city.trim() || null,
+            industry: industry.trim() || null,
+            instagram: instagram.trim() || null,
+            offer: offer.trim() || null,
           })
           .select('id')
           .single();
@@ -319,6 +335,58 @@ export function ContactForm({
               value={company}
               onChange={(e) => setCompany(e.target.value)}
               placeholder={t('companyPlaceholder')}
+              className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="cf-city" className="text-muted-foreground">
+              {t('cityLabel')}
+            </Label>
+            <Input
+              id="cf-city"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              placeholder={t('cityPlaceholder')}
+              className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="cf-industry" className="text-muted-foreground">
+              {t('industryLabel')}
+            </Label>
+            <Input
+              id="cf-industry"
+              value={industry}
+              onChange={(e) => setIndustry(e.target.value)}
+              placeholder={t('industryPlaceholder')}
+              className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="cf-instagram" className="text-muted-foreground">
+              {t('instagramLabel')}
+            </Label>
+            <Input
+              id="cf-instagram"
+              value={instagram}
+              onChange={(e) => setInstagram(e.target.value)}
+              placeholder={t('instagramPlaceholder')}
+              className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="cf-offer" className="text-muted-foreground">
+              {t('offerLabel')}
+            </Label>
+            <Input
+              id="cf-offer"
+              value={offer}
+              onChange={(e) => setOffer(e.target.value)}
+              placeholder={t('offerPlaceholder')}
               className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
             />
           </div>

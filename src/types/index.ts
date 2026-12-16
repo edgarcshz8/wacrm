@@ -107,6 +107,10 @@ export interface Contact {
   name?: string;
   email?: string;
   company?: string;
+  city?: string;
+  industry?: string;
+  instagram?: string;
+  offer?: string;
   avatar_url?: string;
   created_at: string;
   updated_at: string;

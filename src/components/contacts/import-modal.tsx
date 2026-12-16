@@ -135,6 +135,10 @@ export function ImportModal({
   const [parsedRows, setParsedRows] = useState<ParsedContactRow[]>([]);
   const [hasTagsColumn, setHasTagsColumn] = useState(false);
   const [hasCompanyColumn, setHasCompanyColumn] = useState(false);
+  const [hasCityColumn, setHasCityColumn] = useState(false);
+  const [hasIndustryColumn, setHasIndustryColumn] = useState(false);
+  const [hasInstagramColumn, setHasInstagramColumn] = useState(false);
+  const [hasOfferColumn, setHasOfferColumn] = useState(false);
   const [tagColorByKey, setTagColorByKey] = useState<Map<string, string>>(
     new Map()
   );
@@ -151,6 +155,10 @@ export function ImportModal({
     setParsedRows([]);
     setHasTagsColumn(false);
     setHasCompanyColumn(false);
+    setHasCityColumn(false);
+    setHasIndustryColumn(false);
+    setHasInstagramColumn(false);
+    setHasOfferColumn(false);
     setTagColorByKey(new Map());
     setResult(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -173,6 +181,10 @@ export function ImportModal({
       rows,
       hasTagsColumn: csvHasTags,
       hasCompanyColumn: csvHasCompany,
+      hasCityColumn: csvHasCity,
+      hasIndustryColumn: csvHasIndustry,
+      hasInstagramColumn: csvHasInstagram,
+      hasOfferColumn: csvHasOffer,
     } = parseContactCsv(text);
 
     if (rows.length === 0) {
@@ -180,6 +192,10 @@ export function ImportModal({
       setParsedRows([]);
       setHasTagsColumn(false);
       setHasCompanyColumn(false);
+      setHasCityColumn(false);
+      setHasIndustryColumn(false);
+      setHasInstagramColumn(false);
+      setHasOfferColumn(false);
       setTagColorByKey(new Map());
       return;
     }
@@ -187,6 +203,10 @@ export function ImportModal({
     setParsedRows(rows);
     setHasTagsColumn(csvHasTags);
     setHasCompanyColumn(csvHasCompany);
+    setHasCityColumn(csvHasCity);
+    setHasIndustryColumn(csvHasIndustry);
+    setHasInstagramColumn(csvHasInstagram);
+    setHasOfferColumn(csvHasOffer);
 
     if (csvHasTags && accountId) {
       const { data: tags } = await supabase
@@ -278,6 +298,10 @@ export function ImportModal({
           name: row.name || null,
           email: row.email || null,
           company: row.company || null,
+          city: row.city || null,
+          industry: row.industry || null,
+          instagram: row.instagram || null,
+          offer: row.offer || null,
         }));
 
         const { data, error } = await supabase
@@ -374,10 +398,13 @@ export function ImportModal({
   // values, so an all-empty tags column still renders for validation.
   const previewHasTags =
     hasTagsColumn || preview.some((row) => row.tagNames.length > 0);
-  // Company: AND — hide unless the CSV declares it and preview has data,
-  // avoiding an all-dash column that wastes horizontal space.
-  const previewHasCompany =
-    hasCompanyColumn && preview.some((row) => row.company?.trim());
+  // Optional text columns: AND — hide unless CSV declares it and preview
+  // has at least one non-empty value, avoiding all-dash columns.
+  const previewHasCompany  = hasCompanyColumn  && preview.some((row) => row.company?.trim());
+  const previewHasCity     = hasCityColumn     && preview.some((row) => row.city?.trim());
+  const previewHasIndustry = hasIndustryColumn && preview.some((row) => row.industry?.trim());
+  const previewHasInstagram = hasInstagramColumn && preview.some((row) => row.instagram?.trim());
+  const previewHasOffer    = hasOfferColumn    && preview.some((row) => row.offer?.trim());
 
   const tagStats = useMemo(() => {
     const names = new Set<string>();
@@ -401,11 +428,15 @@ export function ImportModal({
             <DialogDescription className="leading-relaxed text-muted-foreground"
               dangerouslySetInnerHTML={{
                 __html: t.markup('desc', {
-                  phoneCode: (chunks) => `<code class="rounded bg-muted px-1 py-0.5 text-[11px] text-muted-foreground">${chunks}</code>`,
-                  nameCode: (chunks) => `<code class="rounded bg-muted px-1 py-0.5 text-[11px] text-muted-foreground">${chunks}</code>`,
-                  emailCode: (chunks) => `<code class="rounded bg-muted px-1 py-0.5 text-[11px] text-muted-foreground">${chunks}</code>`,
-                  companyCode: (chunks) => `<code class="rounded bg-muted px-1 py-0.5 text-[11px] text-muted-foreground">${chunks}</code>`,
-                  tagsCode: (chunks) => `<code class="rounded bg-muted px-1 py-0.5 text-[11px] text-muted-foreground">${chunks}</code>`,
+                  phoneCode:     (chunks) => `<code class="rounded bg-muted px-1 py-0.5 text-[11px] text-muted-foreground">${chunks}</code>`,
+                  nameCode:      (chunks) => `<code class="rounded bg-muted px-1 py-0.5 text-[11px] text-muted-foreground">${chunks}</code>`,
+                  emailCode:     (chunks) => `<code class="rounded bg-muted px-1 py-0.5 text-[11px] text-muted-foreground">${chunks}</code>`,
+                  companyCode:   (chunks) => `<code class="rounded bg-muted px-1 py-0.5 text-[11px] text-muted-foreground">${chunks}</code>`,
+                  cityCode:      (chunks) => `<code class="rounded bg-muted px-1 py-0.5 text-[11px] text-muted-foreground">${chunks}</code>`,
+                  industryCode:  (chunks) => `<code class="rounded bg-muted px-1 py-0.5 text-[11px] text-muted-foreground">${chunks}</code>`,
+                  instagramCode: (chunks) => `<code class="rounded bg-muted px-1 py-0.5 text-[11px] text-muted-foreground">${chunks}</code>`,
+                  offerCode:     (chunks) => `<code class="rounded bg-muted px-1 py-0.5 text-[11px] text-muted-foreground">${chunks}</code>`,
+                  tagsCode:      (chunks) => `<code class="rounded bg-muted px-1 py-0.5 text-[11px] text-muted-foreground">${chunks}</code>`,
                 })
               }}
             />
@@ -501,6 +532,26 @@ export function ImportModal({
                             {t('columns.company')}
                           </th>
                         )}
+                        {previewHasCity && (
+                          <th className="px-3 py-2 text-left font-medium whitespace-nowrap text-muted-foreground">
+                            {t('columns.city')}
+                          </th>
+                        )}
+                        {previewHasIndustry && (
+                          <th className="px-3 py-2 text-left font-medium whitespace-nowrap text-muted-foreground">
+                            {t('columns.industry')}
+                          </th>
+                        )}
+                        {previewHasInstagram && (
+                          <th className="px-3 py-2 text-left font-medium whitespace-nowrap text-muted-foreground">
+                            {t('columns.instagram')}
+                          </th>
+                        )}
+                        {previewHasOffer && (
+                          <th className="px-3 py-2 text-left font-medium whitespace-nowrap text-muted-foreground">
+                            {t('columns.offer')}
+                          </th>
+                        )}
                         {previewHasTags && (
                           <th className="px-3 py-2 text-left font-medium whitespace-nowrap text-muted-foreground">
                             {t('columns.tags')}
@@ -538,6 +589,38 @@ export function ImportModal({
                               <PreviewCell
                                 value={row.company || '—'}
                                 maxWidth="max-w-[7rem]"
+                              />
+                            </td>
+                          )}
+                          {previewHasCity && (
+                            <td className="px-3 py-2 text-muted-foreground">
+                              <PreviewCell
+                                value={row.city || '—'}
+                                maxWidth="max-w-[7rem]"
+                              />
+                            </td>
+                          )}
+                          {previewHasIndustry && (
+                            <td className="px-3 py-2 text-muted-foreground">
+                              <PreviewCell
+                                value={row.industry || '—'}
+                                maxWidth="max-w-[7rem]"
+                              />
+                            </td>
+                          )}
+                          {previewHasInstagram && (
+                            <td className="px-3 py-2 text-muted-foreground">
+                              <PreviewCell
+                                value={row.instagram || '—'}
+                                maxWidth="max-w-[8rem]"
+                              />
+                            </td>
+                          )}
+                          {previewHasOffer && (
+                            <td className="px-3 py-2 text-muted-foreground">
+                              <PreviewCell
+                                value={row.offer || '—'}
+                                maxWidth="max-w-[8rem]"
                               />
                             </td>
                           )}

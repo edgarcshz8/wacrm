@@ -74,6 +74,10 @@ export function ContactDetailView({
   const [editPhone, setEditPhone] = useState('');
   const [editEmail, setEditEmail] = useState('');
   const [editCompany, setEditCompany] = useState('');
+  const [editCity, setEditCity] = useState('');
+  const [editIndustry, setEditIndustry] = useState('');
+  const [editInstagram, setEditInstagram] = useState('');
+  const [editOffer, setEditOffer] = useState('');
   const [savingDetails, setSavingDetails] = useState(false);
 
   // Tags tab
@@ -113,6 +117,10 @@ export function ContactDetailView({
       setEditPhone(data.phone);
       setEditEmail(data.email ?? '');
       setEditCompany(data.company ?? '');
+      setEditCity(data.city ?? '');
+      setEditIndustry(data.industry ?? '');
+      setEditInstagram(data.instagram ?? '');
+      setEditOffer(data.offer ?? '');
     }
     setLoading(false);
   }, [contactId, supabase]);
@@ -211,6 +219,10 @@ export function ContactDetailView({
         phone: editPhone.trim(),
         email: editEmail.trim() || null,
         company: editCompany.trim() || null,
+        city: editCity.trim() || null,
+        industry: editIndustry.trim() || null,
+        instagram: editInstagram.trim() || null,
+        offer: editOffer.trim() || null,
         updated_at: new Date().toISOString(),
       })
       .eq('id', contactId);
@@ -518,6 +530,39 @@ export function ContactDetailView({
                     <Input
                       value={editCompany}
                       onChange={(e) => setEditCompany(e.target.value)}
+                      className="bg-muted border-border text-foreground h-8 text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-muted-foreground text-xs">{t('city')}</Label>
+                    <Input
+                      value={editCity}
+                      onChange={(e) => setEditCity(e.target.value)}
+                      className="bg-muted border-border text-foreground h-8 text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-muted-foreground text-xs">{t('industry')}</Label>
+                    <Input
+                      value={editIndustry}
+                      onChange={(e) => setEditIndustry(e.target.value)}
+                      className="bg-muted border-border text-foreground h-8 text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-muted-foreground text-xs">{t('instagram')}</Label>
+                    <Input
+                      value={editInstagram}
+                      onChange={(e) => setEditInstagram(e.target.value)}
+                      placeholder="@handle"
+                      className="bg-muted border-border text-foreground h-8 text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-muted-foreground text-xs">{t('offer')}</Label>
+                    <Input
+                      value={editOffer}
+                      onChange={(e) => setEditOffer(e.target.value)}
                       className="bg-muted border-border text-foreground h-8 text-sm"
                     />
                   </div>

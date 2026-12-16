@@ -8,6 +8,10 @@ export interface ParsedContactRow {
   name?: string;
   email?: string;
   company?: string;
+  city?: string;
+  industry?: string;
+  instagram?: string;
+  offer?: string;
   /** Tag names from the optional `tags` column (comma/semicolon separated). */
   tagNames: string[];
 }
@@ -37,27 +41,46 @@ export interface ParseContactCsvResult {
   hasTagsColumn: boolean;
   /** True when the CSV header includes a `company` column. */
   hasCompanyColumn: boolean;
+  hasCityColumn: boolean;
+  hasIndustryColumn: boolean;
+  hasInstagramColumn: boolean;
+  hasOfferColumn: boolean;
 }
+
+const EMPTY_RESULT: ParseContactCsvResult = {
+  rows: [],
+  hasTagsColumn: false,
+  hasCompanyColumn: false,
+  hasCityColumn: false,
+  hasIndustryColumn: false,
+  hasInstagramColumn: false,
+  hasOfferColumn: false,
+};
 
 export function parseContactCsv(text: string): ParseContactCsvResult {
   const lines = text.trim().split(/\r?\n/);
-  if (lines.length < 2) {
-    return { rows: [], hasTagsColumn: false, hasCompanyColumn: false };
-  }
+  if (lines.length < 2) return EMPTY_RESULT;
 
   const headers = lines[0]
     .split(',')
     .map((h) => h.trim().toLowerCase().replace(/["']/g, ''));
 
   const phoneIdx = headers.indexOf('phone');
-  if (phoneIdx === -1) {
-    return { rows: [], hasTagsColumn: false, hasCompanyColumn: false };
-  }
+  if (phoneIdx === -1) return EMPTY_RESULT;
 
-  const nameIdx = headers.indexOf('name');
-  const emailIdx = headers.indexOf('email');
-  const companyIdx = headers.indexOf('company');
-  const tagsIdx = headers.indexOf('tags');
+  const nameIdx      = headers.indexOf('name');
+  const emailIdx     = headers.indexOf('email');
+  const companyIdx   = headers.indexOf('company');
+  const cityIdx      = headers.indexOf('city');
+  const industryIdx  = headers.indexOf('industry');
+  const instagramIdx = headers.indexOf('instagram');
+  const offerIdx     = headers.indexOf('offer');
+  const tagsIdx      = headers.indexOf('tags');
+
+  function cell(values: string[], idx: number): string | undefined {
+    if (idx < 0) return undefined;
+    return values[idx]?.replace(/["']/g, '').trim() || undefined;
+  }
 
   const rows: ParsedContactRow[] = [];
 
@@ -71,27 +94,25 @@ export function parseContactCsv(text: string): ParseContactCsvResult {
 
     rows.push({
       phone,
-      name:
-        nameIdx >= 0
-          ? values[nameIdx]?.replace(/["']/g, '').trim() || undefined
-          : undefined,
-      email:
-        emailIdx >= 0
-          ? values[emailIdx]?.replace(/["']/g, '').trim() || undefined
-          : undefined,
-      company:
-        companyIdx >= 0
-          ? values[companyIdx]?.replace(/["']/g, '').trim() || undefined
-          : undefined,
-      tagNames:
-        tagsIdx >= 0 ? parseTagCell(values[tagsIdx]?.replace(/["']/g, '')) : [],
+      name:      cell(values, nameIdx),
+      email:     cell(values, emailIdx),
+      company:   cell(values, companyIdx),
+      city:      cell(values, cityIdx),
+      industry:  cell(values, industryIdx),
+      instagram: cell(values, instagramIdx),
+      offer:     cell(values, offerIdx),
+      tagNames:  tagsIdx >= 0 ? parseTagCell(values[tagsIdx]?.replace(/["']/g, '')) : [],
     });
   }
 
   return {
     rows,
-    hasTagsColumn: tagsIdx >= 0,
-    hasCompanyColumn: companyIdx >= 0,
+    hasTagsColumn:     tagsIdx >= 0,
+    hasCompanyColumn:  companyIdx >= 0,
+    hasCityColumn:     cityIdx >= 0,
+    hasIndustryColumn: industryIdx >= 0,
+    hasInstagramColumn: instagramIdx >= 0,
+    hasOfferColumn:    offerIdx >= 0,
   };
 }
 
