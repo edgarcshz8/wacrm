@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -30,6 +30,8 @@ import {
   MessageSquare,
   DollarSign,
   Loader2,
+  Search,
+  ChevronDown,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
@@ -71,10 +73,30 @@ export function DealForm({
   const [linkedConversation, setLinkedConversation] =
     useState<Conversation | null>(null);
 
+  // Contact search state
+  const [contactSearch, setContactSearch] = useState("");
+  const [contactDropdownOpen, setContactDropdownOpen] = useState(false);
+  const contactSearchRef = useRef<HTMLInputElement>(null);
+  const contactDropdownRef = useRef<HTMLDivElement>(null);
+
   const [saving, setSaving] = useState(false);
   const [statusAction, setStatusAction] = useState<DealStatus | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  // Close contact dropdown on outside click
+  useEffect(() => {
+    function handleOutsideClick(e: MouseEvent) {
+      if (
+        contactDropdownRef.current &&
+        !contactDropdownRef.current.contains(e.target as Node)
+      ) {
+        setContactDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
 
   // Reset the form fields every time the sheet opens or its input
   // props change. This is a legitimate prop-driven sync; the rule is
@@ -83,13 +105,13 @@ export function DealForm({
   useEffect(() => {
     if (!open) return;
     setConfirmDelete(false);
+    setContactDropdownOpen(false);
     if (deal) {
       setTitle(deal.title);
       setValue(String(deal.value ?? ""));
       setCurrency(deal.currency || defaultCurrency);
-      // contact_id is nullable when the contact has been deleted
-      // (migration 004: ON DELETE SET NULL). "" means "no selection".
       setContactId(deal.contact_id ?? "");
+      setContactSearch(deal.contact ? (deal.contact.name || deal.contact.phone || "") : "");
       setStageId(deal.stage_id);
       setAssignedTo(deal.assigned_to ?? "");
       setExpectedCloseDate(deal.expected_close_date ?? "");
@@ -99,6 +121,7 @@ export function DealForm({
       setValue("");
       setCurrency(defaultCurrency);
       setContactId("");
+      setContactSearch("");
       setStageId(defaultStageId || stages[0]?.id || "");
       setAssignedTo("");
       setExpectedCloseDate("");
@@ -271,18 +294,76 @@ export function DealForm({
 
             <div className="grid gap-2">
               <Label className="text-muted-foreground">{t("contact")}</Label>
-              <select
-                value={contactId}
-                onChange={(e) => setContactId(e.target.value)}
-                className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-              >
-                <option value="">{t("selectContact")}</option>
-                {contacts.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name || c.phone}
-                  </option>
-                ))}
-              </select>
+              <div className="relative" ref={contactDropdownRef}>
+                <div className="relative">
+                  <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                  <input
+                    ref={contactSearchRef}
+                    type="text"
+                    value={contactSearch}
+                    onChange={(e) => {
+                      setContactSearch(e.target.value);
+                      setContactId("");
+                      setContactDropdownOpen(true);
+                    }}
+                    onFocus={() => setContactDropdownOpen(true)}
+                    placeholder={t("selectContact")}
+                    className="h-9 w-full rounded-lg border border-border bg-muted pl-8 pr-8 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  />
+                  <ChevronDown
+                    className="absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground cursor-pointer"
+                    onClick={() => {
+                      setContactDropdownOpen((v) => !v);
+                      contactSearchRef.current?.focus();
+                    }}
+                  />
+                </div>
+
+                {contactDropdownOpen && (
+                  <div className="absolute z-50 mt-1 w-full rounded-lg border border-border bg-popover shadow-lg max-h-48 overflow-y-auto">
+                    {(() => {
+                      const q = contactSearch.trim().toLowerCase();
+                      const filtered = q
+                        ? contacts.filter(
+                            (c) =>
+                              c.name?.toLowerCase().includes(q) ||
+                              c.phone?.toLowerCase().includes(q),
+                          )
+                        : contacts;
+                      if (filtered.length === 0) {
+                        return (
+                          <div className="px-3 py-2 text-sm text-muted-foreground">
+                            {t("noContactsFound")}
+                          </div>
+                        );
+                      }
+                      return filtered.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            setContactId(c.id);
+                            setContactSearch(c.name || c.phone || "");
+                            setContactDropdownOpen(false);
+                          }}
+                          className={`flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted text-left ${
+                            c.id === contactId ? "bg-primary/10 text-primary" : "text-foreground"
+                          }`}
+                        >
+                          <span className="font-medium">{c.name || c.phone}</span>
+                          {c.name && c.phone && (
+                            <span className="text-xs text-muted-foreground">{c.phone}</span>
+                          )}
+                          {c.id === contactId && (
+                            <Check className="ml-auto h-3.5 w-3.5 text-primary" />
+                          )}
+                        </button>
+                      ));
+                    })()}
+                  </div>
+                )}
+              </div>
 
               {linkedConversation && (
                 <Link
