@@ -523,7 +523,8 @@
     "card": {
       "noContact": "Sin contacto",
       "won": "Ganado",
-      "lost": "Perdido"
+      "lost": "Perdido",
+      "createdOn": "Creado"
     },
     "form": {
       "editDeal": "Editar negocio",

@@ -523,7 +523,8 @@
     "card": {
       "noContact": "No contact",
       "won": "Won",
-      "lost": "Lost"
+      "lost": "Lost",
+      "createdOn": "Created"
     },
     "form": {
       "editDeal": "Edit Deal",
